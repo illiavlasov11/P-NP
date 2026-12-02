@@ -1,0 +1,64 @@
+\input{common}
+\title{The Complexity of Synchronized Reversible Transport\\\large Integral flow, coupled switches and exterior algebra}
+\begin{document}
+\maketitle
+\begin{abstract}
+We examine ordered reachability of binary occupancy vectors under optional coordinate permutations. Independent switches admit a polynomial-time flow formulation, whereas two transpositions sharing a choice bit suffice for NP-completeness. A determinant over a Boolean quotient ring gives a compact exact representation; an exterior-power calculation identifies its synchronization correction. These are research notes for critical review, not a solution of P versus NP or a claim of established novelty.
+\end{abstract}
+\section{Model and independent transport}
+An instance specifies binary vectors $x,y\in\{0,1\}^n$ and a sequence of layers. A layer may permit independent arbitrary permutations within disjoint coordinate blocks, or a choice between the identity and a specified permutation. All choices are existential. The question is whether the target $y$ is reachable from $x$. The input lists all coordinates and all layers explicitly.
+\begin{theorem}
+With independent full-permutation blocks at every layer, reachability and witness reconstruction are polynomial-time solvable.
+\end{theorem}
+\begin{proof}
+Reject unequal initial and target weights. For common weight $k$, build a layered directed network with unit vertex capacity at each coordinate and time. Connect each input coordinate in a block to every output coordinate in that block; split vertices to impose their capacities. Attach a source and sink to the occupied initial and final coordinates. Every execution gives $k$ disjoint paths. Conversely, an integral flow of value $k$ specifies partial bijections within each block; extend them by bijections of unoccupied positions. The result is a legal execution. The network has $O(nT)$ vertices and $O(n^2T)$ edges for $T$ layers, and at most $n$ unit augmentations suffice. A cut of capacity less than $k$ certifies nonreachability.
+\end{proof}
+In particular, single optional transpositions and independently optional disjoint transpositions are tractable. At any cut, subsets linkable by vertex-disjoint paths from the initial occupied positions form a gammoid. A reachable occupancy set of size $k$ is a base. The reverse network defines a second gammoid, so common-base feasibility is another formulation of reachability, by matroid intersection. This is a reformulation of established flow and matroid theory, rather than a new general matroid algorithm.
+\section{Two synchronized switches}
+A synchronized switch has a single bit controlling two disjoint transpositions. Independent flow is no longer exact: $(1,0,1,0)$ can reach $(0,1,1,0)$ via independent swaps but not via a single shared choice controlling both pairs.
+\begin{theorem}
+Ordered optional-permutation reachability is NP-complete when every permutation is a product of at most two disjoint transpositions.
+\end{theorem}
+\begin{proof}
+Reduce from perfect three-dimensional matching \cite{karp}. Let $X,Y,Z$ be disjoint sets of size $q$, and $\mathcal T\subset X\times Y\times Z$ contain $m$ triples. If any element is isolated, return a fixed no-instance. For every triple $t$ introduce four coordinates $(a_t,b_t,c_t,d_t)$ initially $(0,1,0,1)$. Introduce the optional permutation $(a_t\ b_t)(c_t\ d_t)$. After this selection layer the four coordinates have values $(s_t,1-s_t,s_t,1-s_t)$ for a single bit $s_t$.
+
+Partition the $a$ coordinates by their $X$ elements, the $b$ coordinates by their $Y$ elements, and the $c$ coordinates by their $Z$ elements. Put all $d$ coordinates in one block. Append a fixed adjacent compare-and-swap sorting schedule in each block, treating every comparator as an optional single transposition. The schedule can sort any binary string, so a canonical target of specified weight is attainable exactly when the block has that weight. Require weight one in each $a$ and $c$ block, weight $\deg(y)-1$ in each $b$ block for $y\in Y$, and weight $m-q$ in the $d$ block. These conditions are equivalent to
+\[
+\sum_{t\ni v}s_t=1\quad(v\in X\cup Y\cup Z).
+\]
+The condition for the $d$ block is redundant. The number of coordinates is $4m$, and sorting uses at most $O(m^2)$ single swaps. Thus the target is reachable exactly when there is a perfect matching. Membership in NP follows by evaluating the supplied choices.
+\end{proof}
+The synchronized selection operations in this reduction commute. The later sorting operations need not commute. This statement does not prove hardness when all operations in the entire instance commute.
+\section{Determinantal invariant}
+Work over $R=\F_2[b_1,\ldots,b_T]/(b_i^2-b_i)$. For optional permutation matrices $P_i$, set $A_i=I+b_i(P_i-I)$ and $M=A_T\cdots A_1$. Let $S,U$ be equal-size initial and target supports of cardinality $k$. Then
+\[
+D(b)=\det M_{U,S}(b)
+\]
+is exactly the acceptance indicator on the Boolean cube: at each Boolean point $M$ is a permutation matrix, and the minor is a permutation matrix precisely when $S$ maps to $U$; otherwise it has a zero column. Thus reachability is equivalent to $D\ne0$ in $R$. Division-free determinant algorithms give a polynomial-size arithmetic circuit. The Boolean nonzero test, rather than circuit construction, is NP-complete by the preceding reduction. Ordinary formal polynomial identity testing cannot replace this test: for a synchronized double swap and a target requiring just one swap the formal minor is $b(1+b)$, nonzero formally but zero in $R$.
+\section{Exterior synchronization correction}
+Let $P,Q$ be disjoint transpositions, $N_P=\bigwedge^k P-I$, $N_Q=\bigwedge^k Q-I$ over $\F_2$. Since $P-I$ and $Q-I$ have rank one,
+\[
+\bigwedge^k(I+b(P-I))=I+bN_P.
+\]
+Disjointness implies $I+b(PQ-I)=(I+b(P-I))(I+b(Q-I))$ as formal matrices. Taking exterior powers gives
+\[
+I+b(N_P+N_Q)+b^2N_PN_Q.
+\]
+The Boolean-controlled exterior operator is $I+b(N_P+N_Q+N_PN_Q)$, so the difference is $(b^2+b)N_PN_Q$.
+\begin{proposition}
+The rank of $N_PN_Q$ is $\binom{n-4}{k-2}$, interpreted as zero outside $2\leq k\leq n-2$.
+\end{proposition}
+\begin{proof}
+On each swapped pair choose a basis $u_i,v_i$ with $(P_i-I)u_i=v_i$ and $(P_i-I)v_i=0$. The remaining $n-4$ coordinates span $W$. The product is zero on all exterior basis elements except $u_1\wedge u_2\wedge\omega$, $\omega$ an exterior basis element of $\bigwedge^{k-2}W$. These map to distinct $v_1\wedge v_2\wedge\omega$. The dimension is the stated binomial coefficient.
+\end{proof}
+This rank can be exponential at half filling, but that fact alone is not a computational lower bound against compact nonlinear representations. Fixing $s$ coupled layers and solving the independent residual network gives a deterministic $2^s\operatorname{poly}(n,T)$ algorithm.
+\section{Scope and review priorities}
+The flow theorem uses classical integral flow. The hardness reduction and exterior calculation are candidates for independent review; related permutation-reachability literature must be compared before asserting priority. No universal polynomial Boolean identity test is supplied. No claim is made about physical quantum advantage or about P versus NP being resolved. This note consolidates stages 9--11 and supersedes informal versions of these arguments.
+\paragraph{Disclosure.} ChatGPT supplied substantial mathematical derivations and drafting; human verification, independent novelty review and machine-checked proofs remain outstanding. No new benchmark results are claimed in this note.
+\begin{thebibliography}{9}
+\bibitem{karp} R. M. Karp. Reducibility among combinatorial problems. In \emph{Complexity of Computer Computations}, pp. 85--103, 1972. \url{https://dblp.org/rec/conf/coco/Karp72.html}.
+\bibitem{flow} L. R. Ford Jr. and D. R. Fulkerson. \emph{Flows in Networks}. Princeton University Press, 1962.
+\bibitem{matroid} J. Oxley. \emph{Matroid Theory}, 2nd ed. Oxford University Press, 2011.
+\bibitem{det} S. J. Berkowitz. On computing the determinant in small parallel time using a small number of processors. \emph{Information Processing Letters} 18(3), 147--150, 1984.
+\end{thebibliography}
+\end{document}

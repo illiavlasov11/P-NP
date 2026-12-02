@@ -1,0 +1,64 @@
+\input{common}
+\title{Decision-Specific Algebraic Width Reduction\\\large Syndrome trellises, Fourier saturation and projection obstructions}
+\begin{document}
+\maketitle
+\begin{abstract}
+For binary-restricted systems $Ab=t$ over $\F_3$, we derive a width-parameterized decision procedure, exact saturation quotients and contextual compatibility bounds. A probabilistic family shows that saturation and sparse affine reductions need not reduce width, even when low-dimensional projections are feasible. The results consolidate a research investigation; no universal width-reduction theorem or resolution of P versus NP is asserted.
+\end{abstract}
+\section{Interface width}
+Let $A$ have columns $a_1,\ldots,a_n$ in $\F_3^r$, and require $b\in\{0,1\}^n$. Assume an explicit column order; write $P_i=\operatorname{span}(a_1,\ldots,a_i)$ and $S_i=\operatorname{span}(a_{i+1},\ldots,a_n)$. Define $D_i=P_i\cap(t-S_i)$ and $w_i=\dim(P_i\cap S_i)$. If $D_i$ is nonempty then it is an affine space of size $3^{w_i}$. Put $w=\max_i w_i$. This is the usual linear matroid connectivity measure along the specified ordering, related to code trellises \cite{kashyap}.
+\begin{theorem}
+Decision and witness reconstruction take $3^w\operatorname{poly}(L)$ time for input length $L$.
+\end{theorem}
+\begin{proof}
+Set $R_0=\{0\}\cap D_0$ and recursively compute
+\[
+R_{i+1}=(R_i\cup(R_i+a_{i+1}))\cap D_{i+1}.
+\]
+Every accepting path remains in $D_i$, since its suffix produces $t-u$. Every retained state arises from binary choices. The final set contains $t$ precisely for yes-instances. Gaussian elimination tests membership in each affine interface, and each layer stores at most $3^w$ states. Store one predecessor per state for reconstruction.
+\end{proof}
+The theorem does not find a good column order; nor does it require every instance to admit one.
+\section{Fourier representation and saturation quotients}
+For $\omega=e^{2\pi i/3}$, character orthogonality gives the exact count
+\[
+Z=3^{-r}\sum_{\lambda\in\F_3^r}\omega^{-\lambda^Tt}\prod_j(1+\omega^{\lambda^Ta_j}).
+\]
+The summand depends only on the number of zero evaluations and the phase modulo six, since $1+\omega=e^{i\pi/3}$ and $1+\omega^2=e^{-i\pi/3}$. There are at most $6(n+1)$ such sectors, but their multiplicities are not known to be efficiently computable.
+
+For a column multiset $B$, let $\Sigma(B)$ denote its binary subset sums and $H=\operatorname{span}B$. If $\Sigma(B)=H$, project onto $\F_3^r/H$ and remove all columns in $B$. This preserves feasibility: any quotient witness leaves a residual in $H$, hence a binary subset sum of $B$. The quotient is computable by Gaussian elimination. Witness recovery inside a general certified saturated block is a separate task. Parallel nonzero columns already form a saturated rank-one block.
+\begin{theorem}
+If $B$ contains $k$ disjoint bases of its $d$-dimensional span, and $(1+2^{1-k})^d<2$, then $\Sigma(B)=H$.
+\end{theorem}
+\begin{proof}
+The distribution of random binary subset sums has Fourier magnitudes $2^{-\#\{a:\lambda(a)\ne0\}}$. For each basis $B_j$ put $f_j(\lambda)=2^{-\#\{a\in B_j:\lambda(a)\ne0\}}$. Since evaluation on a basis is a bijection onto $\F_3^d$, $\sum_\lambda f_j^k=(1+2^{1-k})^d$. H\"older bounds the sum of Fourier magnitudes by this value, since additional columns only decrease magnitudes. The zero mode is one; inversion and the triangle inequality give a probability at every syndrome at least $3^{-d}(2-(1+2^{1-k})^d)>0$.
+\end{proof}
+For $d\ge1$, $k\ge\lceil\log_2d\rceil+2$ suffices. This is an additive-bases phenomenon with established precedents \cite{alm}. Base packing on a specified block is polynomial-time via matroid union. The theorem gives a sufficient decision quotient, not a universal saturation algorithm.
+
+Exact counts cannot be invariant under a nonzero translation in $H$: every such translation has orbits of length three, but the total count is $2^{|B|}$, not divisible by three. Existence indicators may have translation symmetry even when counts do not.
+\section{Contextual compatibility}
+For prefix and suffix counts $f,g$ (the suffix shifted by $t$), compatibility is $Z=\sum_x f(x)g(x)$. Project via a rank-$d$ linear map $Q$ and write $F_u,G_u$ for counts aggregated on each fiber of size $h=3^{r-d}$. If $M_f,M_g$ bound individual counts, then Cauchy--Schwarz applied to mean-zero residuals within a fiber gives
+\[
+\left|hZ_u-F_uG_u\right|\leq
+\sqrt{(hM_fF_u-F_u^2)(hM_gG_u-G_u^2)}.
+\]
+For a block of $p$ columns of rank $a$, $M=2^{p-a}$ is valid: choose pivot variables, after which every assignment to the free binary variables determines at most one binary completion. Aggregate counts cost $3^d\operatorname{poly}(L)$; all bounds can be compared with integers using squared inequalities. A positive lower bound certifies SAT. A global upper bound below one certifies UNSAT. Otherwise report unknown. Marginal information alone need not distinguish disjoint from overlapping supports.
+\section{Obstructions to universal reduction}
+Let $A$ be full row rank and define $\Delta=\min_{\lambda\ne0}\operatorname{wt}(\lambda^TA)$. For every rank-$d$ projection $Q$, all projected targets are attainable if $(3^d-1)2^{-\Delta}<1$. Indeed, Fourier inversion has zero mode one and all other modes bounded in magnitude by $2^{-\Delta}$. Fixing $k$ arbitrary controls decreases the distance by at most $k$, so the same bound with $\Delta-k$ applies when $k<\Delta$.
+\begin{proposition}
+For sufficiently large even $r$, there exist full-row-rank matrices with $n=3r/2$ columns such that every nonempty block is unsaturated, every nonzero dual equation has support greater than $\lfloor r/10\rfloor$, and every column order has width at least $r/2-O(\sqrt r)$.
+\end{proposition}
+\begin{proof}
+Take a uniform $r\times n$ matrix over $\F_3$, put $K=\lfloor r/10\rfloor$, $s=\lceil2\sqrt r\rceil$. Union bounds for nonzero dependencies and dual words of weight at most $K$ are respectively at most $3^{-r}B$ and $3^{r-n}B$, where $B=\sum_{j=0}^K\binom nj2^j\le10^K(1.2)^n$. Both vanish exponentially. In particular the dual condition implies full row rank. For a fixed subset of $j$ columns, if its rank is at most $h=\min(r,j)-s\ge0$, some $h$ of its columns span it. The remaining columns fall in that span with probability at most $3^{-(r-h)(j-h)}\le3^{-s^2}$. Summing over possible spanning subsets and all column subsets gives a bound at most $4^n3^{-s^2}=o(1)$. Thus simultaneously all blocks have rank at least $\min(r,j)-s$, and small blocks of size at most $K$ are independent.
+
+Saturation would require $2^j\ge3^{\rank(A_J)}$. For $j\le K$ independence contradicts it. For $K<j\le r$ the rank estimate contradicts it for large $r$, since $j$ is linear in $r$ and $s=O(\sqrt r)$. For $r<j\le 3r/2$, use $3r/2<r\log_2 3$. Thus no block is saturated. A balanced cut has both side ranks at least their sizes minus $s$, yielding width $\ge n-r-2s=r/2-2s$.
+\end{proof}
+These matrices have some unattainable targets by $2^n<3^r$, although zero is attainable. All sufficiently low-dimensional linear projections remain feasible even for unattainable targets. Sparse unary or binary dual equations cannot be found. Row basis changes preserve the dependencies, and matroid duality preserves connectivity. This is an obstruction to the specified reduction methods, not a general computational lower bound.
+\section{Scope}
+This note consolidates the syndrome, Fourier and projection arguments from stages 12--13 and the relevant part of stage 7. The associated historical experiments are not a proof of universal efficiency. A universal polynomial existence-preserving reduction to logarithmic width would imply P=NP for the NP-complete binary-restricted system class, e.g. by encoding positive exact-one-in-three constraints modulo three \cite{schaefer}. Such a reduction is not supplied here.
+\paragraph{Disclosure.} Substantial AI assistance from ChatGPT in mathematical development and drafting. No independent human or machine-checked proof review has been completed, and no novelty priority is claimed.
+\begin{thebibliography}{9}
+\bibitem{kashyap} N. Kashyap. Matroid pathwidth and code trellis complexity. \emph{SIAM J. Discrete Math.} 22(1), 2008. \url{https://doi.org/10.1137/070691152}.
+\bibitem{alm} N. Alon, N. Linial, R. Meshulam. Additive bases of vector spaces over prime fields. \emph{J. Combin. Theory A} 57, 203--210, 1991.
+\bibitem{schaefer} T. J. Schaefer. The complexity of satisfiability problems. \emph{STOC}, 216--226, 1978.
+\end{thebibliography}
+\end{document}
